@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06111f">
+  <title>DDongPark 진입수량 계산기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <section class="calculator">
+    <header>
+      <h1><span>DDongPark</span> 진입수량 계산기</h1>
+      <p>지정가 진입·청산 수수료를 포함해 자동 계산합니다.</p>
+    </header>
+
+    <section class="inputs">
+      <label><b>현재 시드 (USDT)</b><div class="box"><i>▣</i><input id="seed" type="number" inputmode="decimal" placeholder="시드 입력" min="0" step="any"></div></label>
+      <label><b>손실률 (%)</b><div class="box"><i>%</i><input id="risk" type="number" inputmode="decimal" value="5" min="0" step="any"></div></label>
+      <label><b>포지션</b><div class="box"><i id="posIcon" class="red">↓</i><select id="position"><option value="short">숏</option><option value="long">롱</option></select></div></label>
+      <label><b>레버리지 (배)</b><div class="box"><i>⚖</i><input id="leverage" type="number" inputmode="decimal" value="100" min="1" step="any"></div></label>
+      <label><b>진입가 (USDT)</b><div class="box"><i class="green">↗</i><input id="entry" type="number" inputmode="decimal" placeholder="진입가 입력" min="0" step="any"></div></label>
+      <label><b>손절가 (USDT)</b><div class="box"><i class="red">↓</i><input id="stop" type="number" inputmode="decimal" placeholder="손절가 입력" min="0" step="any"></div></label>
+      <label class="fee-field"><b>지정가 수수료 (%)</b><div class="box"><i class="yellow">₩</i><input id="fee" type="number" inputmode="decimal" value="0.02" min="0" step="any"></div><small>바이비트 일반회원 메이커 기본값 0.02%</small></label>
+      <div class="post-note"><strong>Post-Only 권장</strong><span>지정가 주문이 즉시 체결되면 테이커 수수료가 적용될 수 있습니다.</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>자동 계산 결과</h2>
+      <div class="cards">
+        <article><span class="ico blue">▣</span><b>허용 총손실</b><small>수수료 포함</small><strong id="riskAmount" class="red-text">-</strong><em>USDT</em></article>
+        <article><span class="ico blue">↯</span><b>가격 차이</b><small>손절가 ↔ 진입가</small><strong id="diff">-</strong><em>USDT</em></article>
+        <article><span class="ico greenbg">♧</span><b>진입수량</b><small>수수료 반영 수량</small><strong id="qty" class="blue-text">-</strong><em>BTC/계약</em></article>
+        <article><span class="ico greenbg">▣</span><b>필요 증거금</b><small>진입 수수료 포함</small><strong id="margin">-</strong><em>USDT</em></article>
+        <article><span class="ico greenbg">▰</span><b>왕복 수수료</b><small>손절 시 예상</small><strong id="stopFees">-</strong><em>USDT</em></article>
+        <article><span class="ico greenbg">⌗</span><b>1:1.5 익절가</b><small>순수익 기준 목표가</small><strong id="defaultTp">-</strong><em>USDT</em></article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>손익비별 예상 수익 <small>(진입·청산 수수료 차감 후)</small></h2>
+      <div id="rrGrid" class="rr-grid"></div>
+    </section>
+
+    <section class="summary">
+      <h2><span>✓</span> 요약 정리</h2>
+      <div><ul id="sum1"></ul><ul id="sum2"></ul></div>
+    </section>
+
+    <footer>
+      <p>※ 손실률에는 진입 수수료와 손절 청산 수수료가 모두 포함됩니다.</p>
+      <p>※ 펀딩비, 슬리피지, 할인·이벤트 수수료는 포함되지 않습니다.</p>
+    </footer>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
