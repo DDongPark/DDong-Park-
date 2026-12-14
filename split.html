@@ -1,0 +1,54 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DDongPark | 2회 분할 진입</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3f9;color:#17263f;margin:0;font:15px/1.55 system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}main{max-width:990px;margin:auto;padding:4vh 18px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:22px}h1{font-size:clamp(23px,4vw,32px);margin:4px 0}small{color:#60728e;font-size:13px}header b{color:#325ad7;letter-spacing:.1em;font-size:12px}button,input{font:inherit;border:1px solid #d8e0ed;border-radius:11px;background:white;color:inherit;padding:11px;min-width:0}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.96)}section{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}article,aside{background:white;padding:23px;border-radius:21px;box-shadow:0 6px 24px #22386309}nav{background:#eef2f8;border-radius:13px;padding:4px}nav button{flex:1;background:none;border:none;color:#60728e}button[aria-pressed=true]{background:#1958d9;color:white}#short[aria-pressed=true]{background:#8043c6}label{display:block;margin-top:16px;font-weight:650;font-size:14px}input{display:block;width:100%;margin-top:6px;font-size:17px;background:#f9fbfe}input:focus{outline:2px solid #5287ff}input::placeholder{font-weight:400;color:#8392a8;font-size:14px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}summary{cursor:pointer;margin-top:20px;color:#405575;font-weight:600}aside{background:#132340;color:#fff}aside small{color:#bbc9e2}.bar{display:flex;gap:4px;margin:15px 0}.bar i{height:6px;background:#5faaff;flex:2;border-radius:6px}.bar i+i{flex:3;background:#bb99ff}.ticket{background:#1e3356;border-radius:14px;padding:15px;margin:10px 0}.ticket b{color:#88c4ff}.ticket+.ticket b{color:#c7a8ff}strong{display:block;font-size:clamp(21px,3vw,29px);overflow-wrap:anywhere}.ticket button{background:#304b74;border:0;font-size:13px;padding:7px 12px;flex-shrink:0}button:disabled{opacity:.45}#msg{color:#ffda97;font-size:14px}#stats .row{margin:8px 0}#stats b{text-align:right;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #395071;margin:16px 0}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:6px 0}th{color:#bbc9e2;font-weight:400}td:first-child,th:first-child{text-align:left}tr:nth-child(3){color:#80e7ca;font-weight:700}footer{margin:16px 4px;color:#536681;font-size:13px} @media(max-width:720px){section{grid-template-columns:1fr;gap:12px}main{padding:18px 12px}article,aside{padding:16px}label{margin-top:12px}header{margin-bottom:12px}}
+</style>
+<main><header><div><b>DDONGPARK / USDT</b><h1>2회 분할 진입 계산기</h1><small>공통 손절가 · 총 시드 기준</small></div><button id="clear">초기화</button></header>
+<section><article><nav><button id="long" aria-pressed="true">↗ 롱</button><button id="short" aria-pressed="false">↘ 숏</button></nav>
+<form autocomplete="off">
+<label>총 시드 (USDT)<input id="seed" inputmode="decimal" placeholder="계좌 잔액"></label>
+<div class="pair"><label>1차 진입가 · 2%<input id="a" inputmode="decimal" placeholder="필수"></label><label>2차 진입가 · 3%<input id="b" inputmode="decimal" placeholder="선택"></label></div>
+<label>공통 손절가 (USDT)<input id="sl" inputmode="decimal" placeholder="두 주문에 적용할 가격"></label>
+<div class="pair"><label>레버리지 (배)<input id="lev" inputmode="decimal" value="10"></label><label>최소 수량 단위<input id="step" inputmode="decimal" value="0.001"></label></div>
+<details open><summary>수수료 설정 · 예시 요율</summary><div class="pair"><label>진입 (%)<input id="openFee" inputmode="decimal" value="0.02"></label><label>청산 (%)<input id="exitFee" inputmode="decimal" value="0.055"></label></div></details></form></article>
+<aside><div class="row"><b>주문 수량</b><small>손실 한도 2% + 3%</small></div><div class="bar"><i></i><i></i></div>
+<div class="ticket"><div class="row"><b>01　1차 진입</b><small id="r1"></small></div><div class="row"><strong id="q1">—</strong><button disabled id="c1">복사</button></div></div>
+<div class="ticket"><div class="row"><b>02　2차 추가 진입</b><small id="r2"></small></div><div class="row"><strong id="q2">—</strong><button disabled id="c2">복사</button></div></div>
+<div id="msg" role="status"></div><div id="stats"></div></aside></section>
+<footer>USDT 선형 계약용입니다. 종목별 수량 단위와 실제 수수료를 확인하세요. 각 주문 수량은 입력한 단위로 내림합니다. 예상 손실에는 진입·청산 수수료가 포함되며 슬리피지와 펀딩비에 따라 실제 손실은 달라질 수 있습니다. 강제청산가는 계산하지 않습니다.</footer></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v
+const fmt=(v,n=8)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
+const read=id=>{let s=$(id).value.trim();return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?$|^\.\d+$/.test(s)?Number(s.replaceAll(',','')):NaN}
+let dir=1
+function render(){
+ const [s,a,b,h,l,u,i,o]=['seed','a','b','sl','lev','step','openFee','exitFee'].map(read),two=!!$('b').value.trim(),f=i/100,g=o/100
+ const warn=v=>put('msg',v)
+ put('stats','');warn('')
+ for(let j of [1,2]){
+ put('q'+j,'—');$('c'+j).disabled=true;put('c'+j,'복사')
+ put('r'+j,s>0?'한도 '+fmt(s*j/100+s/100)+' USDT':(j+1)+'%')}
+ if(!(s>0&&a>0&&h>0&&(!two||b>0)))return warn('총 시드와 1차 진입가, 손절가를 입력하세요. 2차를 비우면 1차만 계산합니다.')
+ if(!(l>=1&&u>=1e-8&&Number(u.toFixed(8))===u&&f>=0&&f<1&&g>=0&&g<1))return warn('레버리지 1배 이상, 수량 단위 소수점 8자리 이내, 수수료 0~100% 미만으로 입력하세요.')
+ if(dir*(a-h)<=0||two&&dir*(b-h)<=0)return warn(dir===1?'롱 손절가는 두 진입가보다 낮아야 합니다.':'숏 손절가는 두 진입가보다 높아야 합니다.')
+ const loss=p=>Math.abs(p-h)+p*f+h*g
+ function size(p,r){let n=s*r/loss(p)/u;return Number.isSafeInteger(Math.floor(n))?+((Math.floor(n+Number.EPSILON*n))*u).toFixed(8):NaN}
+ const x=size(a,.02),y=two?size(b,.03):0
+ if(!(x>0&&(!two||y>0)))return warn('주문 수량이 최소 단위 미만이거나 계산 범위를 벗어났습니다.')
+ const q=x+y,cost=x*a+(two?y*b:0),avg=cost/q,fees=cost*f+h*q*g,risk=x*loss(a)+(two?y*loss(b):0),margin=cost/l+cost*f
+ if(![q,avg,risk,margin].every(Number.isFinite))return warn('입력 범위를 확인하세요.')
+ ;[x,y].forEach((v,k)=>{if(!v)return
+ const btn=$('c'+(k+1)),raw=v.toFixed(8).replace(/\.?0+$/,'')
+ put('q'+(k+1),fmt(v));btn.disabled=false
+ btn.onclick=async()=>{try{await navigator.clipboard.writeText(raw);btn.textContent='복사됨'}catch{prompt('수량을 복사하세요',raw)}}})
+ if(margin>s)warn('예상 증거금이 시드보다 큽니다.')
+ else if([a,...(two?[b]:[])].some(p=>loss(p)>=p/l))warn('손절 전에 강제청산될 수 있습니다. 거래소 청산가를 확인하세요.')
+ const row=(k,v)=>'<div class="row"><small>'+k+'</small><b>'+v+'</b></div>'
+ $('stats').innerHTML='<hr>'+row(two?'모두 체결 시 합산 수량':'1차만 체결 시 수량',fmt(q))+row('평균 진입가',fmt(avg))+row('예상 증거금 · 진입비 포함',fmt(margin,4))+row('손절 시 왕복 수수료',fmt(fees,6))+row('예상 손실',fmt(risk,6)+' USDT ('+fmt(risk/s*100,4)+'%)')+'<hr><table><tr><th>손익비</th><th>익절가</th><th>순수익 (USDT)</th></tr>'+[1.5,2,3].map(r=>{
+ const tp=(avg*(1+dir*f)+dir*r*risk/q)/(1-dir*g)
+ return '<tr><td>1 : '+r+'</td><td>'+(tp>0?fmt(tp):'불가')+'</td><td>'+(tp>0?'+'+fmt(r*risk,6):'—')+'</td></tr>'}).join('')+'</table>'
+}
+function side(d){dir=d;$('long').setAttribute('aria-pressed',d===1);$('short').setAttribute('aria-pressed',d===-1);render()}
+$('long').onclick=()=>side(1);$('short').onclick=()=>side(-1)
+$('clear').onclick=()=>{document.forms[0].reset();side(1)}
+document.forms[0].oninput=render;document.forms[0].onsubmit=e=>e.preventDefault();render()
+</script></html>
