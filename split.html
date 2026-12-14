@@ -60,10 +60,11 @@ function render(){
 
  const l=100,[s,a,b,h,u,i,o]=['seed','a','b','sl','step','openFee','exitFee'].map(read),two=!!$('b').value.trim(),f=i/100,g=o/100
  const warn=v=>put('msg',v)
+ const one=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
  $('empty').hidden=false;put('stats','');warn('')
  for(let j of [1,2]){
  put('q'+j,'—');$('c'+j).disabled=true;put('c'+j,'복사')
- put('r'+j,s>0?'한도 '+fmt(s*(j+1)/100)+' USDT':(j+1)+'%')}
+ put('r'+j,s>0?'한도 '+one(s*(j+1)/100)+' USDT':(j+1)+'%')}
  if(!(s>0&&a>0&&h>0&&(!two||b>0)))return warn('총 시드와 1차 진입가, 손절가를 입력하세요.')
  if(!(u>=1e-8&&Number(u.toFixed(8))===u&&f>=0&&f<1&&g>=0&&g<1))return warn('수량 단위 소수점 8자리 이내, 수수료 0~100% 미만으로 입력하세요.')
  if(dir*(a-h)<=0||two&&dir*(b-h)<=0)return warn(dir===1?'롱 손절가는 두 진입가보다 낮아야 합니다.':'숏 손절가는 두 진입가보다 높아야 합니다.')
@@ -92,14 +93,14 @@ function render(){
  if(![q,avg,risk,margin].every(Number.isFinite))return warn('입력 범위를 확인하세요.')
  ;[x,y].forEach((v,k)=>{if(!v)return
  const btn=$('c'+(k+1)),raw=v.toFixed(8).replace(/\.?0+$/,'')
- put('q'+(k+1),fmt(v));btn.disabled=false
+ put('q'+(k+1),one(v));btn.disabled=false
  btn.onclick=async()=>{try{await navigator.clipboard.writeText(raw);btn.textContent='복사됨'}catch{prompt('수량을 복사하세요',raw)}}})
  if(margin>s)warn('예상 증거금이 시드보다 큽니다.')
  else if([a,...(two?[b]:[])].some(p=>loss(p)>=p/l))warn('손절 전에 강제청산될 수 있습니다. 거래소 청산가를 확인하세요.')
  const row=(k,v)=>'<div class="row"><small>'+k+'</small><b>'+v+'</b></div>'
- $('empty').hidden=true;$('stats').innerHTML='<hr>'+row(two?'총 손실 한도 · 5%':'1차 손실 한도 · 2%',fmt(s*(two?5:2)/100)+' USDT')+row('1차만 체결 시 손실',fmt(x*loss(a))+' USDT')+row(two?'모두 체결 시 합산 수량':'1차만 체결 시 수량',fmt(q))+row('평균 진입가',fmt(avg))+row('예상 증거금 · 진입비 포함',fmt(margin,4))+row('손절 시 왕복 수수료',fmt(fees,6))+row(two?'모두 체결 시 예상 손실':'예상 손실',fmt(risk,8)+' USDT ('+fmt(risk/s*100,4)+'%)')+'<hr><table><tr><th>손익비</th><th>익절가</th><th>순수익 (USDT)</th></tr>'+[1.5,2,3].map(r=>{
+ $('empty').hidden=true;$('stats').innerHTML='<hr>'+row(two?'총 손실 한도 · 5%':'1차 손실 한도 · 2%',one(s*(two?5:2)/100)+' USDT')+row('1차만 체결 시 손실',one(x*loss(a))+' USDT')+row(two?'모두 체결 시 합산 수량':'1차만 체결 시 수량',fmt(q))+row('평균 진입가',one(avg))+row('예상 증거금 · 진입비 포함',one(margin))+row('손절 시 왕복 수수료',one(fees))+row(two?'모두 체결 시 예상 손실':'예상 손실',one(risk)+' USDT ('+one(risk/s*100)+'%)')+'<hr><table><tr><th>손익비</th><th>익절가</th><th>순수익 (USDT)</th></tr>'+[1.5,2,3].map(r=>{
  const tp=(avg*(1+dir*f)+dir*r*risk/q)/(1-dir*g)
- return '<tr><td>1 : '+r+'</td><td>'+(tp>0?fmt(tp):'불가')+'</td><td>'+(tp>0?'+'+fmt(r*risk,6):'—')+'</td></tr>'}).join('')+'</table>'
+ return '<tr><td>1 : '+r+'</td><td>'+(tp>0?one(tp):'불가')+'</td><td>'+(tp>0?'+'+one(r*risk):'—')+'</td></tr>'}).join('')+'</table>'
 }
 function side(d){dir=d;$('long').setAttribute('aria-pressed',d===1);$('short').setAttribute('aria-pressed',d===-1);render()}
 const key='ddongpark.split.v1', fields=Array.from(document.querySelectorAll('form input'))
