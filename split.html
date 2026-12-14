@@ -46,7 +46,7 @@ footer{line-height:1.8}section>*{min-width:0}
 <footer>USDT 선형 계약용입니다. 종목별 수량 단위와 실제 수수료를 확인하세요. 각 주문 수량을 내림하므로 계산상 손실은 한도보다 작을 수 있습니다. 예상 손실에는 진입·청산 수수료가 포함되며 슬리피지와 펀딩비에 따라 실제 손실은 달라질 수 있습니다. 100배에서는 손절 전에 강제청산될 수 있습니다. 거래소에서 청산가를 확인하세요.</footer></main>
 <script>
 const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v
-const fmt=(v,n=8)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
+const four=v=>v.toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4})
 const read=id=>{let s=$(id).value.trim();return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?$|^\.\d+$/.test(s)?Number(s.replaceAll(',','')):NaN}
 let dir=1
 function render(){
@@ -92,13 +92,13 @@ function render(){
  const q=x+y,cost=x*a+(two?y*b:0),avg=cost/q,fees=cost*f+h*q*g,risk=x*loss(a)+(two?y*loss(b):0),margin=cost/l+cost*f
  if(![q,avg,risk,margin].every(Number.isFinite))return warn('입력 범위를 확인하세요.')
  ;[x,y].forEach((v,k)=>{if(!v)return
- const btn=$('c'+(k+1)),raw=v.toFixed(8).replace(/\.?0+$/,'')
- put('q'+(k+1),one(v));btn.disabled=false
+ const btn=$('c'+(k+1)),raw=Number(v.toFixed(4))===v?v.toFixed(4):v.toFixed(8).replace(/\.?0+$/,'')
+ put('q'+(k+1),four(v));btn.disabled=false
  btn.onclick=async()=>{try{await navigator.clipboard.writeText(raw);btn.textContent='복사됨'}catch{prompt('수량을 복사하세요',raw)}}})
  if(margin>s)warn('예상 증거금이 시드보다 큽니다.')
  else if([a,...(two?[b]:[])].some(p=>loss(p)>=p/l))warn('손절 전에 강제청산될 수 있습니다. 거래소 청산가를 확인하세요.')
  const row=(k,v)=>'<div class="row"><small>'+k+'</small><b>'+v+'</b></div>'
- $('empty').hidden=true;$('stats').innerHTML='<hr>'+row(two?'총 손실 한도 · 5%':'1차 손실 한도 · 2%',one(s*(two?5:2)/100)+' USDT')+row('1차만 체결 시 손실',one(x*loss(a))+' USDT')+row(two?'모두 체결 시 합산 수량':'1차만 체결 시 수량',fmt(q))+row('평균 진입가',one(avg))+row('예상 증거금 · 진입비 포함',one(margin))+row('손절 시 왕복 수수료',one(fees))+row(two?'모두 체결 시 예상 손실':'예상 손실',one(risk)+' USDT ('+one(risk/s*100)+'%)')+'<hr><table><tr><th>손익비</th><th>익절가</th><th>순수익 (USDT)</th></tr>'+[1.5,2,3].map(r=>{
+ $('empty').hidden=true;$('stats').innerHTML='<hr>'+row(two?'총 손실 한도 · 5%':'1차 손실 한도 · 2%',one(s*(two?5:2)/100)+' USDT')+row('1차만 체결 시 손실',one(x*loss(a))+' USDT')+row(two?'모두 체결 시 합산 수량 (반올림)':'1차만 체결 시 수량 (반올림)',one(q))+row('평균 진입가',one(avg))+row('예상 증거금 · 진입비 포함',one(margin))+row('손절 시 왕복 수수료',one(fees))+row(two?'모두 체결 시 예상 손실':'예상 손실',one(risk)+' USDT ('+one(risk/s*100)+'%)')+'<hr><table><tr><th>손익비</th><th>익절가</th><th>순수익 (USDT)</th></tr>'+[1.5,2,3].map(r=>{
  const tp=(avg*(1+dir*f)+dir*r*risk/q)/(1-dir*g)
  return '<tr><td>1 : '+r+'</td><td>'+(tp>0?one(tp):'불가')+'</td><td>'+(tp>0?'+'+one(r*risk):'—')+'</td></tr>'}).join('')+'</table>'
 }
